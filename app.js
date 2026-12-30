@@ -1,5 +1,5 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],larga=()=>innerWidth>=1000,Q=new URLSearchParams(location.search);
-const ZERO=()=>({vin:'',lig:false,tem:['fone','cafeteira'],fase:2,kit:{soundbar:0,suporte:0,cabo:0},sac:[],pt:3200,acum:4500,conv:1000,cred:0,usaPt:false,pag:'pix',ult:null,filtro:'tudo',av:'tudo',lidos:{},papo:[],busca:'',cod:'',coderr:'',dados:{prod:1,end:true,sug:true},letra:false,calmo:false,gar:false,troca:false,mot:null,dia:null,inst:false,hor:0,liga:false});
+const ZERO=()=>({vin:'',lig:false,tem:['fone','cafeteira'],fase:2,kit:{soundbar:0,suporte:0,cabo:0},sac:[],pt:3200,acum:4500,conv:1000,cred:0,usaPt:false,pag:'pix',ult:null,filtro:'tudo',av:'tudo',lidos:{},papo:[],busca:'',naLoja:false,cod:'',coderr:'',dados:{prod:1,end:true,sug:true},letra:false,calmo:false,gar:false,troca:false,mot:null,dia:null,inst:false,hor:0,liga:false});
 let anda=null;
 let S=ZERO(),rota='vinculo',arg=null,folha=null,volta=null;
 const LIGA=()=>{if(!S.lig){S.lig=true;S.tem.includes('tv')||S.tem.splice(2,0,'tv')}};
@@ -20,8 +20,10 @@ function pinta(manter){
   /* o rodape de compra mora fora da area que rola */
   $$('#app>.pe').forEach(e=>e.remove());const pe=$('.pe',rolo);if(pe&&!larga())$('#app').insertBefore(pe,$('#abas'));
   rolo.scrollTop=y;if(cx)$('.corpo').scrollTop=cx;
-  if(rota==='vinculo')ligaVinc();if(rota==='caminho')ligaRota();if(rota==='pontos')ligaCartao();document.title=(d.t||(d.casa?'Início':'Magalu Conecta'))+' · Estudo de caso';guarda();
+  if(rota==='vinculo')ligaVinc();if(rota==='caminho')ligaRota();if(rota==='pontos')ligaCartao();if(rota==='casa')ligaOf();document.title=(d.t||(d.casa?'Início':'Magalu Conecta'))+' · Estudo de caso';guarda();
 }
+/* pontinhos da vitrine de ofertas acompanham o dedo */
+function ligaOf(){const o=$('#ofs'),p=$$('.pon i');if(!o)return;o.onscroll=()=>{const m=o.scrollWidth-o.clientWidth,k=m>0?Math.round(o.scrollLeft/m*(p.length-1)):0;p.forEach((e,i)=>e.classList.toggle('on',i===k))}}
 const hashDe=(r,a,f)=>'#/'+r+(a?'/'+a:'')+(f?'/'+f:'');
 function vai(h,troca){let [r,a,f]=h.replace(/^#?\/?/,'').split('/');if(!TELAS[r])r='casa';if(r!=='item'){f=a;a=null}if(!['vinculo','codigo'].includes(r)&&!(r==='dados'))LIGA();
   const muda=()=>{fecha(true);rota=r;arg=a;pinta();if(f&&FOLHAS[f])abre(f,a||'tv',true);else if(!troca)$('#rolo').focus({preventScroll:true})};
@@ -64,7 +66,7 @@ const FAZ={
  volta:volt,aproxima:()=>ligaVinc.junta?.(),confirma:()=>vai('dados'),nao:()=>{S.vin='';pinta()},depois:()=>vai('casa'),
  codigo:()=>{const v=($('#cod').value||'').replace(/\D/g,'');S.cod=$('#cod').value;if(v==='551986'){S.coderr='';S.vin='ok';vai('vinculo')}else{S.coderr=v.length<6?'O código tem 6 números.':'Não achamos essa nota. Confira os números ou peça ajuda na loja.';pinta();$('#cod').focus()}},
  dados:()=>{if(S.lig)volt();else vai('casa')},desfaz:()=>{const b=$('[data-faz=desfaz]');if(!b.dataset.sim){b.dataset.sim=1;b.innerHTML=ic('warning')+'Toque de novo para tirar';diz('Toque de novo para tirar a compra do app');return}S=ZERO();vai('vinculo')},
- levar:()=>{KIT.forEach(i=>{if(S.kit[i]&&!S.sac.includes(i)&&!S.tem.includes(i))S.sac.push(i)});vai('sacola')},limpa:()=>{S.busca='';pinta()},
+ levar:()=>{KIT.forEach(i=>{if(S.kit[i]&&!S.sac.includes(i)&&!S.tem.includes(i))S.sac.push(i)});vai('sacola')},limpa:()=>{S.busca='';S.naLoja=false;pinta()},
  paga:()=>{const s=somaSac(),k=[...S.sac],antes=S.acum;S.ult={c:s.c,g:s.g,k,pag:S.pag};if(S.usaPt)S.pt-=Math.round(s.p*100);S.pt+=s.g;S.acum+=s.g;S.ult.ouro=antes<5000&&S.acum>=5000;k.forEach(i=>{P[i].o='app';P[i].novo=1;P[i].q='4 nov';P[i].loc='Pelo app'});if(S.pag!=='loja')S.tem.push(...k);S.sac=[];S.kit={soundbar:0,suporte:0,cabo:0};S.usaPt=false;S.conv=Math.min(1000,S.pt);vai('feito')},
  converte:()=>{S.cred+=S.conv/100;S.pt-=S.conv;S.conv=Math.min(1000,Math.floor(S.pt/100)*100);pinta(true);diz('Troca feita')},outra:()=>{S.vin='';vai('vinculo')},mudar:()=>abre('horario'),
  copia:()=>{navigator.clipboard?.writeText('551986').catch(()=>{});$('[data-faz=copia]').innerHTML=ic('check')+'<span>Número copiado</span>';diz('Número copiado')},troca:()=>{S.troca=true;reabre()},destroca:()=>{S.troca=false;S.mot=null;reabre()},instala:()=>{S.inst=!S.inst;reabre()},liga:()=>{S.liga=!S.liga;reabre()},zera:()=>{S=ZERO();for(const i of ['soundbar','suporte','cabo','luminaria','poltrona','mesinha']){delete P[i].o;delete P[i].novo}vai('vinculo')}};
@@ -77,12 +79,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-fec
  if(d.peca){S.kit[d.peca]=!S.kit[d.peca];return refaz()}
  if(d.sac){const i=S.sac.indexOf(d.sac);i<0?S.sac.push(d.sac):S.sac.splice(i,1);diz(P[d.sac].n+(i<0?' na sacola':' fora da sacola'));if(na)reabre();return refaz2(na)}
  if(d.tira){S.sac=S.sac.filter(i=>i!==d.tira);return refaz()}
- if(d.chip!==undefined){S.busca=d.chip;return refaz()}if(d.pag){S.pag=d.pag;return refaz()}if(d.filtro){S.filtro=d.filtro;return refaz()}if(d.av){S.av=d.av;return refaz()}
+ if(d.corr!==undefined){S.naLoja=d.corr==='loja';S.busca=S.naLoja?'':d.corr;return vai('vitrine')}if(d.chip!==undefined){S.busca=d.chip;return refaz()}if(d.pag){S.pag=d.pag;return refaz()}if(d.filtro){S.filtro=d.filtro;return refaz()}if(d.av){S.av=d.av;return refaz()}
  if(d.aviso){S.lidos[d.aviso]=1;return vai(AVISOS.find(a=>a.id==d.aviso).v)}
  if(d.papo){S.papo.push(d.papo);refaz();const p=$('#papo').lastElementChild;p.scrollIntoView({block:'center',behavior:parado()?'auto':'smooth'});return}
  for(const [k,v] of [['mot','mot'],['dia','dia'],['hor','hor']])if(d[k]!==undefined){S[v]=+d[k];if(k==='dia')S.inst=false;return reabre()}});
 const refaz2=na=>{if(na){const f=folha;['#rolo'].forEach(s=>$(s).inert=false);pinta(true);$('#rolo').inert=true;folha=f}else refaz()};
-document.addEventListener('change',e=>{const k=e.target.dataset?.chave;if(!k)return;const v=e.target.checked;if(k in S.dados)S.dados[k]=v;else S[k]=v;guarda();if(k==='letra'||k==='calmo'||k==='usaPt')refaz()});
+document.addEventListener('change',e=>{const k=e.target.dataset?.chave;if(!k)return;const v=e.target.checked;if(k in S.dados)S.dados[k]=v;else S[k]=v;guarda();if(k==='letra'||k==='calmo'||k==='usaPt'||k==='naLoja')refaz()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='conv'){S.conv=+t.value;$('#cv-p').textContent=PT(S.conv);$('#cv-r').textContent=R$(S.conv/100);t.style.setProperty('--v',(S.conv-100)/((+t.max-100)||1)*100+'%')}
  if(t.id==='busca'){S.busca=t.value;const p=t.selectionStart;pinta(true);const n=$('#busca');n.focus();try{n.setSelectionRange(p,p)}catch(_){}}
  if(t.id==='cod'){const v=t.value.replace(/\D/g,'').slice(0,6);t.value=v.length>3?v.slice(0,3)+' '+v.slice(3):v;S.cod=t.value}});
