@@ -12,7 +12,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publica:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.m }}
+    strategy:
+      matrix:
+        m: [windows-latest]
     environment:
       name: github-pages
     steps:
